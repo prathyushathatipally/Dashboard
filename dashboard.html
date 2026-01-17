@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Student Performance Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    body {
+      font-family: "Segoe UI", sans-serif;
+      margin: 0;
+      padding: 30px;
+      background: linear-gradient(135deg, #dff6ff, #b8e8fc);
+      min-height: 100vh;
+    }
+
+    h1 {
+      text-align: center;
+      color: #0a2540;
+      margin-bottom: 30px;
+    }
+
+    /* Glass effect base */
+    .glass {
+      background: rgba(255, 255, 255, 0.25);
+      backdrop-filter: blur(15px);
+      -webkit-backdrop-filter: blur(15px);
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      box-shadow: 0 8px 32px rgba(31, 38, 135, 0.2);
+    }
+
+    .kpi-container {
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      margin-bottom: 40px;
+    }
+
+    .kpi {
+      width: 220px;
+      padding: 25px;
+      text-align: center;
+    }
+
+    .kpi h3 {
+      margin-bottom: 10px;
+      color: #0a2540;
+    }
+
+    .kpi p {
+      font-size: 28px;
+      font-weight: bold;
+      color: #0077b6;
+    }
+
+    /* Charts layout */
+    .charts {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 40px;
+    }
+
+    /* Chart cards with 40% width */
+    .chart-card {
+      width: 40%;
+      padding: 25px;
+    }
+
+    canvas {
+      width: 100% !important;
+      height: auto !important;
+    }
+
+    @media (max-width: 900px) {
+      .chart-card {
+        width: 90%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<h1>Student Performance Dashboard</h1>
+
+<div class="kpi-container">
+  <div class="kpi glass">
+    <h3>Average 10th Marks</h3>
+    <p id="avg10"></p>
+  </div>
+  <div class="kpi glass">
+    <h3>Average Inter Marks</h3>
+    <p id="avgInter"></p>
+  </div>
+</div>
+
+<div class="charts">
+  <div class="chart-card glass">
+    <canvas id="comparisonChart"></canvas>
+  </div>
+  <div class="chart-card glass">
+    <canvas id="distributionChart"></canvas>
+  </div>
+  <div class="chart-card glass">
+    <canvas id="scatterChart"></canvas>
+  </div>
+  <div class="chart-card glass">
+    <canvas id="topChart"></canvas>
+  </div>
+</div>
+
+<script>
+const data = [
+  { name: "prathyusha", age: 18, tenth: 10, inter: 980 },
+  { name: "joshitha", age: 16, tenth: 10, inter: 989 },
+  { name: "harina", age: 17, tenth: 9.8, inter: 670 },
+  { name: "aruna", age: 19, tenth: 8.6, inter: 770 },
+  { name: "krithi", age: 19, tenth: 7.6, inter: 890 },
+  { name: "vanija", age: 17, tenth: 6.5, inter: 700 },
+  { name: "rosy", age: 18, tenth: 7.9, inter: 880 },
+  { name: "yuvatha", age: 18, tenth: 7.9, inter: 760 },
+  { name: "ganga", age: 19, tenth: 6, inter: 450 }
+];
+
+const names = data.map(d => d.name);
+const tenthMarks = data.map(d => d.tenth);
+const interMarks = data.map(d => d.inter);
+
+// KPI values
+document.getElementById("avg10").innerText =
+  (tenthMarks.reduce((a,b)=>a+b,0)/data.length).toFixed(2);
+
+document.getElementById("avgInter").innerText =
+  (interMarks.reduce((a,b)=>a+b,0)/data.length).toFixed(0);
+
+// Charts
+new Chart(comparisonChart, {
+  type: 'bar',
+  data: {
+    labels: names,
+    datasets: [
+      { label: '10th Marks', data: tenthMarks, backgroundColor: '#4cc9f0' },
+      { label: 'Inter Marks', data: interMarks, backgroundColor: '#4361ee' }
+    ]
+  },
+  options: {
+    plugins: { title: { display: true, text: 'Marks Comparison' } }
+  }
+});
+
+new Chart(distributionChart, {
+  type: 'bar',
+  data: {
+    labels: names,
+    datasets: [{
+      label: 'Inter Marks',
+      data: interMarks,
+      backgroundColor: '#4895ef'
+    }]
+  },
+  options: {
+    plugins: { title: { display: true, text: 'Inter Marks Distribution' } }
+  }
+});
+
+new Chart(scatterChart, {
+  type: 'scatter',
+  data: {
+    datasets: [{
+      label: 'Age vs Inter Marks',
+      data: data.map(d => ({ x: d.age, y: d.inter })),
+      backgroundColor: '#7209b7'
+    }]
+  },
+  options: {
+    plugins: { title: { display: true, text: 'Age vs Inter Marks' } },
+    scales: {
+      x: { title: { display: true, text: 'Age' } },
+      y: { title: { display: true, text: 'Inter Marks' } }
+    }
+  }
+});
+
+const topData = [...data].sort((a,b)=>b.inter-a.inter).slice(0,5);
+new Chart(topChart, {
+  type: 'bar',
+  data: {
+    labels: topData.map(d => d.name),
+    datasets: [{
+      label: 'Top Performers',
+      data: topData.map(d => d.inter),
+      backgroundColor: '#f72585'
+    }]
+  },
+  options: {
+    plugins: { title: { display: true, text: 'Top Performers (Inter)' } }
+  }
+});
+</script>
+
+</body>
+</html>
